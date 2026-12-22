@@ -11,6 +11,7 @@ import {
 } from "@/lib/services";
 import { getPublishedPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/BlogListing";
+import { DestaqueManual } from "@/components/manual/DestaqueManual";
 
 // Revalida de hora em hora para mostrar os artigos mais recentes do blog.
 export const revalidate = 3600;
@@ -31,20 +32,22 @@ export default async function Home() {
 
   return (
     <div>
-      {/* HERO — busca central estilo Google */}
-      <section className="home-glow">
+      <DestaqueManual />
+
+      {/* Busca central das ferramentas gratuitas */}
+      <section>
         <div className="container-page flex flex-col items-center pt-16 pb-14 text-center sm:pt-24">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
             {SERVICES.length}+ serviços · grátis · sem cadastro
           </div>
 
-          <h1 className="max-w-3xl text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl">
+          <h2 className="max-w-3xl text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
             Resolva tudo{" "}
             <span className="bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 bg-clip-text text-transparent">
               num só lugar
             </span>
-          </h1>
+          </h2>
           <p className="mt-4 max-w-xl text-pretty text-lg text-muted">
             Ferramentas inteligentes para finanças, documentos, trabalho e o dia a
             dia. Pergunte com suas palavras — a gente te leva direto ao serviço.

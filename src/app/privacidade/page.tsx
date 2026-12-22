@@ -39,6 +39,12 @@ export default function PrivacidadePage() {
           consulta (CEP, CNPJ, cotações), o dado digitado é enviado ao serviço
           público correspondente apenas para retornar o resultado.
         </li>
+        <li>
+          <strong>Manual a partir de vídeo:</strong> o vídeo é lido no seu
+          aparelho e não é enviado. O áudio e algumas imagens dele são enviados à
+          OpenAI (transcrição) e à Anthropic (redação) apenas para gerar o manual.
+          O {SITE.name} não guarda esse material.
+        </li>
       </ul>
 
       <h2>2. Para que usamos</h2>

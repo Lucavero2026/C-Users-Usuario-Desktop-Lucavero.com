@@ -247,3 +247,201 @@ body {
   font-weight: 600;
   color: var(--brand);
 }
+
+/* ---------- Filmou, virou manual ---------- */
+.manual-folha {
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  line-height: 1.55;
+}
+.manual-tipo {
+  color: #475569;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+.manual-folha h1 {
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+.manual-folha h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.manual-folha section ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+.manual-listas {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 1.75rem;
+}
+.manual-passos > li {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid #cbd5e1;
+}
+.manual-passos figure img {
+  width: 100%;
+  max-height: 26rem;
+  object-fit: contain;
+  background: #f1f5f9;
+  border-radius: 0.5rem;
+}
+.manual-passos figcaption,
+.manual-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.manual-passos button {
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+}
+.manual-passos button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.manual-passos button:disabled {
+  opacity: 0.4;
+}
+.manual-passos h3 {
+  display: flex;
+  gap: 0.65rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.35rem;
+}
+.manual-numero {
+  color: #4338ca;
+  font-variant-numeric: tabular-nums;
+}
+.manual-atencao {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: #fef3c7;
+  border-radius: 0.5rem;
+}
+.manual-assinaturas {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.manual-assinaturas span {
+  border-top: 1px solid #64748b;
+  padding-top: 0.35rem;
+}
+/* A cópia invisível do texto define a altura; o campo fica por cima. */
+.manual-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.manual-texto::after {
+  content: attr(data-valor);
+  visibility: hidden;
+}
+.manual-texto::after,
+.manual-texto textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.manual-texto textarea {
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 0.25rem;
+  outline: none;
+}
+.manual-texto textarea:hover {
+  background: #f1f5f9;
+}
+.manual-texto textarea:focus {
+  background: #eef2ff;
+  box-shadow: 0 0 0 2px #6366f1;
+}
+@media (min-width: 40rem) {
+  .manual-listas {
+    grid-template-columns: 1fr 1fr;
+  }
+  .manual-passos > li {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(.manual-folha) {
+    background: #fff;
+  }
+  body:has(.manual-folha) > :not(main) {
+    display: none !important;
+  }
+  body:has(.manual-folha) .container-page {
+    max-width: none;
+    padding: 0;
+  }
+  body:has(.manual-folha) .container-page > * {
+    max-width: none;
+  }
+  .manual-folha {
+    border: 0;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  /* Na impressão vale o texto comum, que quebra página direito e pode ser copiado do PDF. */
+  .manual-texto textarea {
+    display: none;
+  }
+  .manual-texto::after {
+    visibility: visible;
+  }
+  .manual-passos figcaption,
+  .manual-acoes {
+    display: none;
+  }
+  .manual-listas {
+    grid-template-columns: 1fr 1fr;
+  }
+  .manual-passos > li {
+    grid-template-columns: 70mm 1fr;
+    gap: 7mm;
+    padding-block: 5mm;
+    break-inside: avoid;
+  }
+  .manual-passos figure img {
+    max-height: 75mm;
+  }
+  .manual-assinaturas {
+    break-inside: avoid;
+  }
+}
