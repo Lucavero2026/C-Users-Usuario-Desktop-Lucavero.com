@@ -68,6 +68,7 @@ export default function ContatoPage() {
           <div className="card p-5 text-sm text-muted">
             <p className="font-medium text-foreground">{SITE.owner}</p>
             <p className="mt-1">CNPJ {SITE.cnpj}</p>
+            <p className="mt-1">{SITE.endereco}</p>
           </div>
         </aside>
       </div>

@@ -21,7 +21,7 @@ export default function TermosPage() {
       <p>
         O {SITE.name} oferece ferramentas online de utilidade prática
         (calculadoras, geradores, consultas e afins), mantidas por {SITE.owner}{" "}
-        (CNPJ {SITE.cnpj}). A maior parte é gratuita; os serviços pagos têm as regras
+        (CNPJ {SITE.cnpj}), com sede na {SITE.endereco}. A maior parte é gratuita; os serviços pagos têm as regras
         da seção 2.
       </p>
 

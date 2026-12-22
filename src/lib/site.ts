@@ -5,6 +5,7 @@ export const SITE = {
   url: "https://lucavero.com",
   owner: "RCO COMUNICAÇÕES LTDA",
   cnpj: "68.821.735/0002-09",
+  endereco: "Rua Bahia, 154, Barracão/PR, CEP 85.700-000",
   email: "lucaveroneze@gmail.com",
   slogan: "Resolva tudo num só lugar",
   // Telefones
