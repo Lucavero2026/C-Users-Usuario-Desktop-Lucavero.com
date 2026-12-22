@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Anthropic from "@anthropic-ai/sdk";
 import { aiConfigured, getAI } from "@/lib/ai";
 import { LIMITES, type ManualIA, type QuadroEnviado, type Trecho } from "@/lib/manual";
-import { exigirAcesso } from "@/lib/manual-acesso";
+import { encerrar, exigirAcesso } from "@/lib/manual-acesso";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -79,8 +79,8 @@ function validar(b: Corpo): boolean {
 }
 
 export async function POST(req: Request) {
-  const barrado = exigirAcesso(req, "manual", 4);
-  if (barrado) return barrado;
+  const acesso = await exigirAcesso(req, "manual", 4, "texto");
+  if (acesso instanceof NextResponse) return acesso;
 
   if (!aiConfigured()) {
     return NextResponse.json({ error: "A ferramenta de IA ainda não está ativada." }, { status: 503 });
@@ -137,9 +137,11 @@ export async function POST(req: Request) {
       saida: res.usage.output_tokens,
       passos: manual.passos.length,
     });
+    await encerrar(acesso, manual.passos.length > 0);
     return NextResponse.json({ manual });
   } catch (e) {
     console.error("manual erro:", e);
+    await encerrar(acesso, false);
     return NextResponse.json(
       { error: "Não consegui montar o manual agora. Tente novamente em instantes." },
       { status: 502 },

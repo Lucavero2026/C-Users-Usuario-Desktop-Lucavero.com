@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <Prose title="Política de Privacidade" updated="12 de julho de 2026">
+    <Prose title="Política de Privacidade" updated="22 de dezembro de 2026">
       <p>
         Esta Política descreve como o <strong>{SITE.name}</strong> ({SITE.domain}),
         mantido por {SITE.owner} (CNPJ {SITE.cnpj}), trata dados pessoais, em
@@ -45,11 +45,19 @@ export default function PrivacidadePage() {
           OpenAI (transcrição) e à Anthropic (redação) apenas para gerar o manual.
           O {SITE.name} não guarda esse material.
         </li>
+        <li>
+          <strong>Conta e assinatura:</strong> guardamos seu e-mail, o plano, a
+          quantidade de manuais feitos e o histórico de pagamentos. A senha fica
+          protegida por criptografia e não temos acesso a ela. Nome e CPF ou CNPJ
+          são enviados ao Asaas para emitir a cobrança; os dados do cartão são
+          digitados na página do Asaas e não passam por nós.
+        </li>
       </ul>
 
       <h2>2. Para que usamos</h2>
       <ul>
         <li>Fornecer e melhorar as ferramentas e a experiência do site.</li>
+        <li>Criar sua conta, cobrar a assinatura e controlar o limite do plano (execução do contrato).</li>
         <li>Responder às suas mensagens de contato.</li>
         <li>Exibir publicidade e medir audiência de forma agregada.</li>
         <li>Cumprir obrigações legais.</li>
@@ -58,8 +66,12 @@ export default function PrivacidadePage() {
       <h2>3. Compartilhamento</h2>
       <p>
         Não vendemos seus dados. Podemos compartilhá-los com provedores que nos
-        ajudam a operar o site, como Google (AdSense e Analytics) e as APIs
+        ajudam a operar o site, como Google (AdSense e Analytics), Supabase (cadastro
+        e banco de dados), Asaas (pagamentos), Vercel (hospedagem), OpenAI e
+        Anthropic (inteligência artificial) e as APIs
         públicas consultadas por você, sempre no limite necessário.
+        Alguns desses provedores ficam fora do Brasil, e o envio segue as regras da
+        LGPD para transferência internacional.
       </p>
 
       <h2>4. Cookies e publicidade</h2>
@@ -82,14 +94,16 @@ export default function PrivacidadePage() {
       <p>
         Você pode solicitar acesso, correção, exclusão, portabilidade ou informação
         sobre o tratamento dos seus dados, além de revogar consentimentos. Para
-        isso, escreva para <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        apagar sua conta, use o botão em <a href="/conta">Minha conta</a>. Para os
+        demais pedidos, escreva para <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
       </p>
 
       <h2>6. Segurança e retenção</h2>
       <p>
         Adotamos medidas técnicas e organizacionais razoáveis para proteger os
         dados e os mantemos apenas pelo tempo necessário às finalidades descritas
-        ou exigido por lei.
+        ou exigido por lei. Ao apagar a conta, seus dados saem do nosso banco; os
+        registros de pagamento continuam no Asaas pelo prazo que a lei exige.
       </p>
 
       <h2>7. Alterações</h2>

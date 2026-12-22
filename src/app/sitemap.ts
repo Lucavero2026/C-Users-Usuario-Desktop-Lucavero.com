@@ -3,6 +3,7 @@ import { CATEGORIES, SERVICES } from "@/lib/services";
 import { getPublishedPosts } from "@/lib/blog";
 import { BLOG_CATEGORIES } from "@/lib/blog-shared";
 import { SITE } from "@/lib/site";
+import { planosAtivos } from "@/lib/planos/banco";
 
 // Atualiza de hora em hora (inclui artigos agendados que entraram no ar).
 export const revalidate = 3600;
@@ -11,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const staticPages = [
     "",
+    ...(planosAtivos() ? ["/manual-por-video", "/planos"] : []),
     "/ferramentas",
     "/blog",
     "/programas-sociais",

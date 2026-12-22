@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ManualPorVideo } from "@/components/manual/ManualPorVideo";
+import { login, planosAtivos } from "@/lib/planos/banco";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const generateMetadata = (): Metadata => ({
   title: "Filmou, virou manual: crie um POP a partir de um vídeo",
   description:
     "Filme a tarefa no celular explicando em voz alta e receba o passo a passo escrito, com fotos, pronto para imprimir.",
   alternates: { canonical: "/manual-por-video" },
-  // Versão de teste, só para convidados: fora do Google até o lançamento.
-  robots: { index: false, follow: true },
-};
+  // Fora do Google até as contratações abrirem.
+  robots: { index: planosAtivos(), follow: true },
+});
 
-// Lê a configuração de códigos a cada acesso, sem precisar publicar de novo.
+// Lê a configuração dos planos a cada acesso, sem precisar publicar de novo.
 export const dynamic = "force-dynamic";
 
-const PEDIR_CODIGO = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Olá! Quero testar o Filmou, virou manual na minha empresa.")}`;
+const AVISAR = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Olá! Quero saber quando o Filmou, virou manual abrir.")}`;
 
 const DICAS = [
   ["Explique enquanto faz", "Diga o que está fazendo, com medidas e tempos: “duas colheres”, “espera cinco minutos”."],
@@ -23,7 +25,8 @@ const DICAS = [
 ];
 
 export default function Pagina() {
-  const pedeCodigo = process.env.NODE_ENV === "production" || !!process.env.MANUAL_CODIGOS;
+  const dados = login();
+  const fechado = !dados && process.env.NODE_ENV === "production";
   return (
     <div className="container-page py-10 sm:py-14">
       <div className="mx-auto max-w-3xl">
@@ -32,16 +35,24 @@ export default function Pagina() {
           <p className="mt-3 max-w-xl text-lg text-muted">
             Filme a tarefa explicando em voz alta. Você recebe o passo a passo escrito, com fotos, para corrigir e imprimir.
           </p>
-          {pedeCodigo && (
+          {dados && (
             <p className="mt-4">
-              Em teste com empresas convidadas. Não tem código?{" "}
-              <a href={PEDIR_CODIGO} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
-                Peça pelo WhatsApp
+              O primeiro manual é grátis.{" "}
+              <Link href="/planos" className="font-semibold text-brand underline underline-offset-4">Ver planos</Link>
+              {" ou "}
+              <Link href="/conta" className="font-semibold text-brand underline underline-offset-4">Minha conta</Link>
+            </p>
+          )}
+          {fechado && (
+            <p className="mt-4">
+              As contratações abrem em breve.{" "}
+              <a href={AVISAR} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
+                Quero ser avisado
               </a>
             </p>
           )}
         </div>
-        <ManualPorVideo pedeCodigo={pedeCodigo} />
+        {!fechado && <ManualPorVideo login={dados} />}
         <section className="mt-12 print:hidden">
           <h2 className="text-xl font-bold">Como gravar um bom vídeo</h2>
           <dl className="mt-4 grid gap-6 sm:grid-cols-3">

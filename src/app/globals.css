@@ -394,6 +394,11 @@ body {
     gap: 1.5rem;
   }
 }
+.manual-marca {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
 @media print {
   @page {
     size: A4;

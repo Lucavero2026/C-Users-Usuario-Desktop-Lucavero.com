@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { LIMITES, type Trecho } from "@/lib/manual";
-import { exigirAcesso } from "@/lib/manual-acesso";
+import { encerrar, exigirAcesso } from "@/lib/manual-acesso";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 /** Recebe um pedaço de áudio WAV e devolve os trechos falados, com o tempo de cada um. */
 export async function POST(req: Request) {
-  const barrado = exigirAcesso(req, "manual-audio", 20);
-  if (barrado) return barrado;
+  const acesso = await exigirAcesso(req, "manual-audio", 20, "audio");
+  if (acesso instanceof NextResponse) return acesso;
 
   if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json({ error: "A transcrição ainda não está ativada." }, { status: 503 });
@@ -43,6 +43,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ trechos });
   } catch (e) {
     console.error("manual/transcrever erro:", e);
+    await encerrar(acesso, false);
     return NextResponse.json(
       { error: "Não consegui ouvir o áudio agora. Tente novamente em instantes." },
       { status: 502 },

@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, Check, Loader2, Printer, Trash2, Upload, Video } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
+import { auth, useSessao } from "@/components/planos/sessao";
+import type { Login } from "@/lib/planos/banco";
 import { LIMITES, type ManualIA, type PassoIA, type Trecho } from "@/lib/manual";
 import { abrirVideo, amostrarQuadros, extrairAudio, tirarFoto } from "./video";
 
@@ -11,24 +14,30 @@ type Manual = Omit<ManualIA, "passos"> & { passos: Passo[] };
 
 const ETAPAS = ["Abrindo o vídeo", "Ouvindo a explicação", "Escrevendo o passo a passo", "Tirando as fotos"];
 
-async function enviar<T>(url: string, corpo: BodyInit, tipo: string, codigo: string): Promise<T> {
+/** Erro que se resolve escolhendo um plano. */
+class FaltaCota extends Error {}
+
+async function enviar<T>(url: string, corpo: BodyInit, tipo: string, acesso: Record<string, string>): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": tipo, "x-codigo": encodeURIComponent(codigo) },
+    headers: { "Content-Type": tipo, ...acesso },
     body: corpo,
   });
   const dados = await res.json().catch(() => ({}));
+  if (dados.planos) throw new FaltaCota(dados.error);
   if (!res.ok) throw new Error(dados.error || "Algo deu errado. Tente novamente.");
   return dados as T;
 }
 
 const semAssinatura = () => () => {};
 
-export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
+export function ManualPorVideo({ login }: { login: Login | null }) {
+  const { sessao } = useSessao(login);
+  const [semCota, setSemCota] = React.useState(false);
+  const [marca, setMarca] = React.useState(false);
   const [arquivo, setArquivo] = React.useState<File | null>(null);
   const [empresa, setEmpresa] = React.useState("");
   const [tarefa, setTarefa] = React.useState("");
-  const [codigo, setCodigo] = React.useState("");
   const [etapa, setEtapa] = React.useState(-1);
   const [parte, setParte] = React.useState(0);
   const [erro, setErro] = React.useState("");
@@ -61,6 +70,7 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
     e.preventDefault();
     if (!arquivo) return setErro("Escolha o vídeo primeiro.");
     setErro("");
+    setSemCota(false);
     try {
       setEtapa(0);
       setParte(0);
@@ -69,14 +79,25 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
       const v = await abrirVideo(url.current);
       video.current = v;
       if (v.duration > LIMITES.duracao) throw new Error("O vídeo passa de 10 minutos. Grave uma tarefa por vídeo.");
+      // Só gasta a cota depois de ver que o vídeo abre.
+      const acesso: Record<string, string> = {};
+      if (login) {
+        const { data } = await (await auth(login)).auth.getSession();
+        if (!data.session) throw new Error("Sua sessão terminou. Entre de novo.");
+        acesso.Authorization = `Bearer ${data.session.access_token}`;
+      }
       const quadros = await amostrarQuadros(v, setParte);
+
+      const inicio = await enviar<{ geracao: string; marca: boolean }>("/api/manual/iniciar", "{}", "application/json", acesso);
+      if (inicio.geracao) acesso["x-geracao"] = inicio.geracao;
+      setMarca(inicio.marca);
 
       setEtapa(1);
       setParte(0);
       const trechos: Trecho[] = [];
       const pedacos = await extrairAudio(arquivo);
       for (const [i, p] of pedacos.entries()) {
-        const r = await enviar<{ trechos: Trecho[] }>("/api/manual/transcrever", p.wav, "audio/wav", codigo);
+        const r = await enviar<{ trechos: Trecho[] }>("/api/manual/transcrever", p.wav, "audio/wav", acesso);
         trechos.push(...r.trechos.map((t) => ({ ...t, inicio: t.inicio + p.inicio, fim: t.fim + p.inicio })));
         setParte((i + 1) / pedacos.length);
       }
@@ -88,7 +109,7 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
         "/api/manual",
         JSON.stringify({ duracao: v.duration, tarefa, trechos, quadros }),
         "application/json",
-        codigo,
+        acesso,
       );
       if (!m.passos.length) throw new Error(m.duvidas[0] || "Não encontrei uma tarefa sendo feita neste vídeo.");
 
@@ -102,6 +123,7 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
       setManual({ ...m, passos });
       window.scrollTo({ top: 0 });
     } catch (err) {
+      setSemCota(err instanceof FaltaCota);
       setErro(err instanceof Error ? err.message : "Algo deu errado. Tente novamente.");
     } finally {
       setEtapa(-1);
@@ -115,6 +137,7 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
         setManual={setManual}
         empresa={empresa}
         semFala={semFala}
+        marca={marca}
         video={video}
         recomecar={() => {
           if (window.confirm("Descartar este manual e começar outro?")) {
@@ -162,16 +185,12 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
             onChange={(e) => setTarefa(e.target.value)}
           />
         </Field>
-        {pedeCodigo && (
-          <Field label="Código de teste">
-            <Input value={codigo} required maxLength={40} autoComplete="off" onChange={(e) => setCodigo(e.target.value)} />
-          </Field>
-        )}
       </div>
 
       {erro && (
         <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
-          {erro}
+          {erro}{" "}
+          {semCota && <Link href="/conta" className="font-semibold underline underline-offset-4">Ver opções</Link>}
         </p>
       )}
 
@@ -191,6 +210,10 @@ export function ManualPorVideo({ pedeCodigo }: { pedeCodigo: boolean }) {
             </li>
           ))}
         </ol>
+      ) : login && !sessao ? (
+        <Link href="/conta" className="focus-ring mt-6 inline-flex w-full justify-center rounded-full bg-brand px-5 py-3.5 font-semibold text-white hover:bg-brand-600">
+          {sessao === undefined ? "Carregando…" : "Entrar ou criar conta grátis"}
+        </Link>
       ) : (
         <Button type="submit" disabled={!pronto} className="mt-6 w-full !py-3.5 !text-base">
           Criar o manual
@@ -228,6 +251,7 @@ function Editor({
   setManual,
   empresa,
   semFala,
+  marca,
   video,
   recomecar,
 }: {
@@ -235,6 +259,7 @@ function Editor({
   setManual: (m: Manual) => void;
   empresa: string;
   semFala: boolean;
+  marca: boolean;
   video: React.RefObject<HTMLVideoElement | null>;
   recomecar: () => void;
 }) {
@@ -383,6 +408,7 @@ function Editor({
           <span>Aprovado por</span>
           <span>Data</span>
         </footer>
+        {marca && <p className="manual-marca">Feito com o Filmou, virou manual, em lucavero.com</p>}
       </article>
     </div>
   );
