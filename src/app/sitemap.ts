@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES, SERVICES } from "@/lib/services";
 import { getPublishedPosts } from "@/lib/blog";
 import { BLOG_CATEGORIES } from "@/lib/blog-shared";
+import { MODELOS } from "@/lib/modelos-pop";
 import { SITE } from "@/lib/site";
 import { planosAtivos } from "@/lib/planos/banco";
 
@@ -13,6 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = [
     "",
     ...(planosAtivos() ? ["/manual-por-video", "/planos"] : []),
+    "/modelos-de-pop",
+    "/modelos-de-pop/restaurante",
+    ...MODELOS.map((m) => `/modelos-de-pop/${m.slug}`),
     "/ferramentas",
     "/blog",
     "/programas-sociais",

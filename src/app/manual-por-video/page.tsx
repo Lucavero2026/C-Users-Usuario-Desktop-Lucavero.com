@@ -64,6 +64,10 @@ export default function Pagina() {
             ))}
           </dl>
         </section>
+        <p className="mt-10 print:hidden">
+          Prefere escrever?{" "}
+          <Link href="/modelos-de-pop" className="font-semibold text-brand underline underline-offset-4">Use um modelo de POP pronto</Link>
+        </p>
       </div>
     </div>
   );

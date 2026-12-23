@@ -6,6 +6,7 @@ import { Logo } from "./Logo";
 
 const LEGAL = [
   { href: "/sobre", label: "Sobre" },
+  { href: "/modelos-de-pop", label: "Modelos de POP" },
   { href: "/programas-sociais", label: "Programas sociais" },
   { href: "/blog", label: "Blog" },
   { href: "/contato", label: "Contato" },

@@ -394,12 +394,133 @@ body {
     gap: 1.5rem;
   }
 }
+/* ---------- Modelos de POP ---------- */
+.pop-campo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 0.25rem;
+  outline: none;
+}
+.pop-campo:empty {
+  display: inline-block;
+  min-width: 3rem;
+}
+.pop-campo:hover {
+  background: #f1f5f9;
+}
+.pop-campo:focus {
+  background: #eef2ff;
+  box-shadow: 0 0 0 2px #6366f1;
+}
+.manual-folha .pop-titulo {
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.manual-folha table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.manual-folha :is(th, td) {
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.manual-folha th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+.pop-dados {
+  margin-top: 1.25rem;
+}
+.pop-dados th {
+  width: 6.5rem;
+}
+@media (min-width: 40rem) {
+  .pop-dados th {
+    width: 9.5rem;
+  }
+}
+.pop-passos > li {
+  padding-block: 0.9rem;
+  border-top: 1px solid #cbd5e1;
+  break-inside: avoid;
+}
+.pop-passos h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.pop-conferencia,
+.pop-registro {
+  margin-top: 1.75rem;
+}
+.pop-registro {
+  break-inside: avoid;
+}
+.pop-registro table {
+  min-width: 34rem;
+}
+.manual-folha .pop-assinaturas {
+  margin-top: 2rem;
+  table-layout: fixed;
+  break-inside: avoid;
+}
+.pop-assinaturas td {
+  font-size: 0.8125rem;
+  color: #475569;
+}
+.manual-folha :has(> .pop-tirar) {
+  position: relative;
+  padding-right: 2.25rem;
+}
+.pop-tirar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2rem;
+  height: 1.75rem;
+  color: #64748b;
+  border-radius: 0.375rem;
+}
+.pop-tirar:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.pop-incluir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  margin-top: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+.pop-incluir:hover {
+  background: #f1f5f9;
+}
 .manual-marca {
   margin-top: 1.5rem;
   font-size: 0.8rem;
   color: #475569;
 }
 @media print {
+  [data-tela],
+  ins.adsbygoogle,
+  .google-auto-placed {
+    display: none !important;
+  }
+  .pop-registro table {
+    min-width: 0;
+  }
+  .manual-folha :has(> .pop-tirar) {
+    padding-right: 0;
+  }
   @page {
     size: A4;
     margin: 14mm;
