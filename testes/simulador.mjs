@@ -10,6 +10,7 @@ export async function simular(porta, site) {
   const db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users (id uuid primary key, email text unique, senha text);
+    create table public.profiles (id uuid primary key references auth.users(id) on delete cascade); -- Redadito, no mesmo banco
     grant usage on schema public to anon, authenticated, service_role;`);
   const sql = readFileSync(new URL("../supabase/planos-manual.sql", import.meta.url), "utf8");
   await db.exec(sql);
@@ -93,7 +94,7 @@ export async function simular(porta, site) {
         const args = nomes.map((k, i) => `${k} => $${i + 1}::text::${tipos.find((t) => t.n === k).t}`).join(",");
         const r = await db.transaction(async (tx) => {
           await tx.exec("set local role service_role");
-          return tx.query(`select to_jsonb(${f}(${args})) as r`.replace(/to_jsonb\((manual_(?:salvar|devolver|concluir|criar_cobranca|apagar_cobranca)\(.*\))\)/, "$1"), valores);
+          return tx.query(`select to_jsonb(${f}(${args})) as r`.replace(/to_jsonb\((manual_(?:salvar|devolver|concluir|criar_cobranca|apagar_cobranca|apagar)\(.*\))\)/, "$1"), valores);
         });
         return ok(r.rows[0].r === "" ? null : r.rows[0].r);
       }

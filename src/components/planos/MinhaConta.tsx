@@ -82,7 +82,11 @@ export function MinhaConta({ login, escolhido, whatsapp }: { login: Login; escol
   }
 
   async function apagar() {
-    if (!window.confirm("Apagar a conta de vez? A assinatura é encerrada na hora, sem devolução do período já pago, e não dá para desfazer.")) return;
+    const perde = [
+      pago && "A assinatura é encerrada na hora, sem devolução do período já pago.",
+      conta!.extras > 0 && `Você perde ${conta!.extras === 1 ? "o manual que resta" : `os ${conta!.extras} manuais que restam`} do pacote avulso, sem devolução.`,
+    ].filter(Boolean).join(" ");
+    if (!window.confirm(`Apagar sua conta no Lucavero, com o plano e o histórico de pagamentos? ${perde} Seu e-mail e sua senha continuam valendo no Redadito. Não dá para desfazer.`.replace("  ", " "))) return;
     setOcupado(true);
     try {
       await chamar("DELETE");
@@ -287,9 +291,13 @@ export function MinhaConta({ login, escolhido, whatsapp }: { login: Login; escol
         )}
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="ghost" onClick={async () => { await (await auth(login)).auth.signOut({ scope: "local" }); setConta(null); }}>Sair da conta</Button>
-          <Button type="button" variant="ghost" disabled={ocupado} className="text-rose-700 dark:text-rose-300" onClick={apagar}>Apagar minha conta</Button>
+          <Button type="button" variant="ghost" disabled={ocupado} className="text-rose-700 dark:text-rose-300" onClick={apagar}>Apagar minha conta no Lucavero</Button>
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-surface-muted">Falar com a gente</a>
         </div>
+        <p className="text-sm text-muted">
+          O e-mail e a senha são os mesmos no Redadito, que é da mesma empresa. Apagar a conta aqui não mexe nele. Guardamos
+          só o seu login e se o manual grátis já foi usado.
+        </p>
       </section>
     </div>
   );

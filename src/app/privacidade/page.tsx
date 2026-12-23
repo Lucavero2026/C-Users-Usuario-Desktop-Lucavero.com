@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <Prose title="Política de Privacidade" updated="22 de dezembro de 2026">
+    <Prose title="Política de Privacidade" updated="23 de dezembro de 2026">
       <p>
         Esta Política descreve como o <strong>{SITE.name}</strong> ({SITE.domain}),
         mantido por {SITE.owner} (CNPJ {SITE.cnpj}), trata dados pessoais, em
@@ -94,16 +94,20 @@ export default function PrivacidadePage() {
       <p>
         Você pode solicitar acesso, correção, exclusão, portabilidade ou informação
         sobre o tratamento dos seus dados, além de revogar consentimentos. Para
-        apagar sua conta, use o botão em <a href="/conta">Minha conta</a>. Para os
-        demais pedidos, escreva para <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        apagar sua conta no {SITE.name}, use o botão em <a href="/conta">Minha conta</a>.
+        O e-mail e a senha servem também para outros sites nossos, como o Redadito;
+        por isso, esse botão não apaga o login nem os dados desses sites. Para apagar
+        também o login, ou para os demais pedidos, escreva para <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
       </p>
 
       <h2>6. Segurança e retenção</h2>
       <p>
         Adotamos medidas técnicas e organizacionais razoáveis para proteger os
         dados e os mantemos apenas pelo tempo necessário às finalidades descritas
-        ou exigido por lei. Ao apagar a conta, seus dados saem do nosso banco; os
-        registros de pagamento continuam no Asaas pelo prazo que a lei exige.
+        ou exigido por lei. Ao apagar a conta, o plano, os manuais
+        contados e o histórico de pagamentos saem do nosso banco. Ficam o login e, se
+        você já usou o manual grátis, essa informação, para que ele não seja usado de
+        novo. Os registros de pagamento continuam no Asaas pelo prazo que a lei exige.
       </p>
 
       <h2>7. Alterações</h2>

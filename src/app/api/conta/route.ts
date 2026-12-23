@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { planosAtivos, usuario } from "@/lib/planos/banco";
-import { apagarConta, Aviso, estado, executar } from "@/lib/planos/conta";
+import { apagarDados, Aviso, estado, executar } from "@/lib/planos/conta";
 import { ErroAsaas } from "@/lib/planos/asaas";
 import { clientKey, rateLimit } from "@/lib/ratelimit";
 
@@ -35,6 +35,6 @@ export const POST = (req: Request) =>
 
 export const DELETE = (req: Request) =>
   comUsuario(req, async (u) => {
-    await apagarConta(u);
+    await apagarDados(u);
     return { ok: true };
   });

@@ -54,7 +54,7 @@ await teste("sem login ninguém usa nem vê conta", async () => {
 });
 await teste("navegador não acessa tabelas nem funções do banco", async () => {
   for (const papel of ["anon", "authenticated"])
-    for (const q of ["select * from manual_contas", "update manual_contas set plano='rede'", "select manual_pagar('x',null,1,current_date,5)", "select manual_conta(gen_random_uuid())"])
+    for (const q of ["select * from manual_contas", "update manual_contas set plano='rede'", "select manual_pagar('x',null,1,current_date,5)", "select manual_conta(gen_random_uuid())", "select manual_apagar(gen_random_uuid())"])
       await assert.rejects(sim.db.transaction(async (t) => { await t.exec(`set local role ${papel}`); await t.query(q); }), /permission denied/, papel + ": " + q);
 });
 await teste("grátis: 1 manual com marca, o segundo pede plano", async () => {
@@ -201,9 +201,30 @@ await teste("CPF errado, sem aceite, plano inventado ou ação inventada são re
     assert.equal((await p.api("POST", "/api/conta", { ...base, ...m })).status, 400, JSON.stringify(m));
   assert.equal((await p.api("POST", "/api/conta", { ...base, documento: "68.821.735/0002-09" })).status, 200);
 });
-await teste("apagar a conta encerra a cobrança e some com os dados", async () => {
-  const p = await (await pessoa()).assinado("essencial"); const c = (await p.linha()).asaas_cliente;
-  assert.equal((await p.api("DELETE", "/api/conta")).status, 200); assert.equal(assinaturasDe(c).length, 0); assert.equal(await p.linha(), undefined);
+await teste("apagar a conta encerra a cobrança, some com os dados e mantém o login e o Redadito", async () => {
+  const p = await (await pessoa()).assinado("essencial"), outro = await (await pessoa()).assinado("essencial");
+  const c = (await p.linha()).asaas_cliente; await p.manual(); await p.sql("insert into profiles values ($eu)");
+  const a = ultimo(await p.pedir("avulso"));
+  assert.equal((await p.api("DELETE", "/api/conta")).status, 200);
+  assert.equal(assinaturasDe(c).length, 0); assert.equal(sim.asaas.pagamentos[a], undefined); assert.equal(await p.linha(), undefined);
+  for (const t of ["manual_cobrancas", "manual_geracoes"]) assert.equal((await p.sql(`select 1 from ${t} where user_id=$eu`)).rows.length, 0, t);
+  assert.equal((await p.sql("select 1 from auth.users where id=$eu")).rows.length, 1, "login");
+  assert.equal((await p.sql("select 1 from profiles where id=$eu")).rows.length, 1, "Redadito");
+  assert.equal((await outro.conta()).plano, "essencial");
+  const n = await p.conta(); assert.equal(n.status, 200); assert.equal(n.plano, "gratis"); assert.equal(n.usados, 0); assert.equal(n.cobrancas.length, 0);
+  await p.assinado("equipe"); assert.equal((await p.conta()).plano, "equipe");
+});
+await teste("apagar a conta não devolve o manual grátis já usado, e só ele fica guardado", async () => {
+  const p = await pessoa(); await p.manual(); await p.assinado("essencial"); await sim.pagar(ultimo(await p.pedir("avulso")));
+  for (let i = 0; i < 2; i++) assert.equal((await p.api("DELETE", "/api/conta")).status, 200);
+  const { user_id, criado_em, ...resto } = await p.linha(); assert.equal(user_id, p.id); assert.ok(criado_em);
+  assert.deepEqual(Object.entries(resto).filter(([, v]) => v), [["plano", "gratis"], ["status", "ativa"], ["gratis_usados", 1]]);
+  assert.equal((await p.manual()).status, 402);
+});
+await teste("falha no Asaas ao apagar: nada some, e tentar de novo conclui", async () => {
+  const p = await (await pessoa()).assinado("essencial"); sim.asaas.falhar = "DELETE subscriptions";
+  assert.equal((await p.api("DELETE", "/api/conta")).status, 502); sim.asaas.falhar = null; assert.equal((await p.conta()).plano, "essencial");
+  assert.equal((await p.api("DELETE", "/api/conta")).status, 200); assert.equal(await p.linha(), undefined);
 });
 
 console.log(`\n${feitos} passaram, ${falhas} falharam`);

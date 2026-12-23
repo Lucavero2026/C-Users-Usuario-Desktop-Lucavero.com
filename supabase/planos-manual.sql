@@ -233,6 +233,18 @@ begin
   return 'estornada';
 end $$;
 
+-- Apaga os dados deste site e mantém o login, que é o mesmo de outros sites.
+-- Só fica a contagem do manual grátis já usado, para ele não valer de novo.
+create or replace function public.manual_apagar(p_user uuid)
+returns void language plpgsql set search_path = public as $$
+declare g int;
+begin
+  delete from manual_contas where user_id = p_user returning gratis_usados into g;
+  if g > 0 then
+    insert into manual_contas (user_id, gratis_usados) values (p_user, g);
+  end if;
+end $$;
+
 -- Funções nascem liberadas para todos; aqui só o servidor pode executar.
 do $$ declare f regprocedure; begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace

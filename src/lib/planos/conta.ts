@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import * as asaas from "./asaas";
-import { banco, rpc, type Cobranca, type Conta } from "./banco";
+import { rpc, type Cobranca, type Conta } from "./banco";
 import { AVULSO, DIAS_ARREPENDIMENTO, plano, type ContaPublica, type PlanoId } from "./catalogo";
 
 /** Erro com mensagem feita para o cliente ler. */
@@ -223,14 +223,14 @@ async function desistir(u: User, c: Conta): Promise<Resposta> {
   };
 }
 
-export async function apagarConta(u: User): Promise<void> {
+/** Apaga só os dados deste site. O login continua, porque é o mesmo do Redadito e do Mundo Mundano. */
+export async function apagarDados(u: User): Promise<void> {
   const c = await lerConta(u.id);
   if (c.asaas_assinatura && c.status === "ativa") await asaas.apagarAssinatura(c.asaas_assinatura);
   for (const b of await cobrancas(u.id)) {
     if (b.status === "pendente" && b.tipo !== "assinatura") await asaas.apagarPagamento(b.id);
   }
-  const { error } = await banco().auth.admin.deleteUser(u.id);
-  if (error) throw error;
+  await rpc("manual_apagar", { p_user: u.id });
 }
 
 /** Aviso de pagamento: confere no próprio Asaas antes de liberar qualquer coisa. */
